@@ -32,9 +32,10 @@ jobs:
       - name: Get Maven version
         id: get_version
         run: |
-          VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout | grep -v '^\[' | tr -d '[:space:]')
-          if [ -z "$VERSION" ]; then
+          VERSION=$(mvn -B -ntp help:evaluate -Dexpression=project.version -DforceStdout -q 2>/dev/null | tr -d '\r' | tail -n1 | tr -d '[:space:]')
+          if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
             echo "Error: Could not determine version"
+            mvn -B -ntp help:evaluate -Dexpression=project.version -DforceStdout
             exit 1
           fi
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
